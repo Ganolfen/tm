@@ -75,6 +75,34 @@ input[type=checkbox] { width:26px; height:26px; vertical-align:middle; margin-ri
 .tlrow button { min-height:34px; font-size:13px; }
 pre.rep { white-space:pre-wrap; font: 13px/1.45 ui-monospace, "SF Mono", Menlo, monospace; margin:0; }
 .flags { display:grid; grid-template-columns:auto 1fr; gap:6px 10px; align-items:center; } .flags .opts button { min-height:40px; font-size:14px; }
+/* Laptop layout (0.3.2): used when the window is at least 1000 × 600; phones keep everything above unchanged. */
+:focus-visible { outline:3px solid var(--acc); outline-offset:2px; }
+@media (hover: hover) { button:not(:disabled):not(.on):not(.armed):not(.primary):hover { background:var(--now-bg); } }
+main.wide { max-width:1320px; } main.wide.narrow { max-width:640px; }
+.wide .cols { display:grid; grid-template-columns:minmax(0, 1fr) 380px; gap:22px; align-items:start; }
+.wide h1 { font-size:24px; }
+.ws-head { display:grid; grid-template-columns:minmax(0, 1fr) auto auto; gap:20px; align-items:center; background:var(--now-bg); border:2px solid var(--now); border-radius:14px; padding:10px 16px; }
+.ws-head .act { font-size:28px; font-weight:800; line-height:1.15; } .ws-head .meta { font-size:14px; color:var(--muted); }
+.ws-head .timer { font:700 32px/1.1 ui-monospace, "SF Mono", Menlo, monospace; font-variant-numeric:tabular-nums; text-align:right; }
+.ws-head .obs { text-align:right; }
+.ws { display:grid; grid-template-columns:260px minmax(0, 1fr) minmax(340px, 430px); gap:14px; margin-top:12px; align-items:start; }
+.ws .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+.ws > div > .panel + .panel, .ws > div > .due + .panel, .ws > div > .panel + .due { margin-top:12px; }
+.ws h3 { margin:0 0 8px; font-size:14px; color:var(--muted); font-weight:700; }
+.ws .ptwrap { display:flex; flex-wrap:wrap; gap:6px; } .ws .ptwrap button { min-width:48px; font-size:17px; }
+.ws .two { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .ws .two button { font-size:14px; }
+.groups { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px; }
+.groups h3 { border-bottom:4px solid var(--gc); padding-bottom:4px; color:var(--ink); }
+.groups .act-btn { display:block; width:100%; min-height:54px; font-size:14.5px; margin-top:6px; }
+.groups .act-btn:first-of-type { margin-top:0; }
+.ws .plan { max-height:44vh !important; }
+.ws .recent { max-height:30vh; overflow-y:auto; }
+.ws .panel > h3:not(:first-child) { margin-top:14px; }
+.groups h3 { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wide .chart svg { display:block; }
+@media (min-width: 1000px) and (min-height: 600px) {
+  .sheet { left:50%; right:auto; top:50%; bottom:auto; transform:translate(-50%, -50%); width:min(640px, 92vw); max-height:86vh; border-radius:16px; padding:16px 18px; }
+}
 </style>
 </head>
 <body>
@@ -830,7 +858,7 @@ pre.rep { white-space:pre-wrap; font: 13px/1.45 ui-monospace, "SF Mono", Menlo, 
 /* Time & Motion app, phase 2: the observation screen. Every tap is saved at once to IndexedDB, with a copy in
    localStorage. Nothing is ever sent anywhere: export goes through the phone's share sheet, to wherever the observer
    chooses. No site's own file is built in: a real site's file is loaded on the phone; the built-in one is invented. */
-const APP_VERSION = "0.3.1-phase2";
+const APP_VERSION = "0.3.2-phase2";
 const DEMO_SITE = {"format":"ed-tm-site/1","revision":"2026-11-28c","siteId":"demo","siteName":"Demo site (invented, for testing)","taxonomyVersions":[1],"zones":[{"id":"zone-a","name":"Zone A","slot":null},{"id":"zone-b","name":"Zone B","slot":null}],"words":{},"gradeLabels":{"fy1":"FY1","st1_2":"FY2–ST2","st3":"ST3","st4plus":"ST4+","consultant":"Consultant","acp":"ACP","nurse":"Nurse","hca":"HCA","other":"Other"},"places":[{"id":"desk-a","label":"Zone A desk","kind":"desk","zone":"zone-a","x":0,"y":0,"confirm":false},{"id":"cub-a1","label":"Cubicle A1","kind":"cubicle","zone":"zone-a","x":4,"y":0,"confirm":false},{"id":"cub-a2","label":"Cubicle A2","kind":"cubicle","zone":"zone-a","x":8,"y":0,"confirm":false},{"id":"wait-a","label":"Zone A waiting","kind":"waiting","zone":"zone-a","x":0,"y":6,"confirm":false},{"id":"desk-b","label":"Zone B desk","kind":"desk","zone":"zone-b","x":20,"y":0,"confirm":false},{"id":"bay-b1","label":"Bay B1","kind":"bay","zone":"zone-b","x":24,"y":0,"confirm":false},{"id":"corridor","label":"Corridor","kind":"area","zone":null,"x":12,"y":3,"confirm":false},{"id":"elsewhere","label":"Elsewhere","kind":"offplan","zone":null,"x":null,"y":null,"confirm":false}],"bounds":{"xMin":0,"xMax":24,"yMin":0,"yMax":6},"outline":[{"name":"Building","kind":"building","points":[[-2,-2],[26,-2],[26,8],[-2,8]]},{"name":"Zone A desk","kind":"zone-a","points":[[-1.5,-1.5],[1.5,-1.5],[1.5,1.5],[-1.5,1.5]]},{"name":"Cubicle A1","kind":"zone-a","points":[[2.5,-1.5],[5.5,-1.5],[5.5,1.5],[2.5,1.5]]},{"name":"Cubicle A2","kind":"zone-a","points":[[6.5,-1.5],[9.5,-1.5],[9.5,1.5],[6.5,1.5]]},{"name":"Zone A waiting","kind":"zone-a","points":[[-1.5,4.5],[4,4.5],[4,7.5],[-1.5,7.5]]},{"name":"Zone B desk","kind":"zone-b","points":[[18.5,-1.5],[21.5,-1.5],[21.5,1.5],[18.5,1.5]]},{"name":"Bay B1","kind":"zone-b","points":[[22.5,-1.5],[25.5,-1.5],[25.5,1.5],[22.5,1.5]]},{"name":"Cubicle A1 door","kind":"door","points":[[3.5,1.4],[4.5,1.4],[4.5,1.6],[3.5,1.6]]}],"contract":{"about":"Time & Motion phase 0 (24 Nov 2026, user): the contract between the Time & Motion app and the simulator. One observer shadows one member of staff and records a timeline of exclusive activities, location changes, point events and department context. One session = one JSON file in format ed-tm/1. The app writes it; tools/tm.py (Python, standard library) and tools/tm.js (JavaScript, for the app and Node) check it with identical verdicts; later estimators read it (phase 3). Raw session files stay on the observer's device (user, 18 Nov 2026): they are never seen or processed by AI. Nothing in a file may identify a person: no names of staff or patients, no hospital numbers, no bed-and-date combinations in notes. Revision 2026-11-24b took the Time & Motion project's proposals of 24 Nov (the multitasked outcome, the patients table, four more activities, definitions, the floor outline); no session files existed, so ed-tm/1 and taxonomy 1 keep their numbers. The activity list (taxonomy 1, 24 activities) was reviewed by the Time & Motion project against WOMBAT's categories (Walter et al. 2019) and is confirmed in the pilot; a new list means a new taxonomyVersion, and the site mapping says which versions it reads. Revision 2026-11-28c took the Time & Motion project's proposal of 28 Nov: two optional event fields, the source role_phone (the registrar's phone, which belongs to a role and changes hands) and about (ecg or vbg, for an ECG or VBG brought to be seen or signed), with two definitions. Every revision b file is still valid; no activity changed, so ed-tm/1 and taxonomy 1 keep their numbers.","format":"ed-tm/1","taxonomyVersions":[1],"times":"ISO 8601 local time to the second with its UTC offset, e.g. 2026-12-01T14:03:27+00:00 (Z allowed for +00:00; up to 3 decimals of a second allowed). The offset makes durations right across clock changes. The app should write milliseconds: two taps in the same second would otherwise make a zero-length interval, which is refused.","file":{"about":"Top-level keys. All are required; an empty table is an empty list.","keys":["format","appVersion","taxonomyVersion","siteId","session","intervals","pauses","places","events","context","patients","edits","notes","checksum"],"checksum":"\"sha256:\" + the hex SHA-256 of the file's canonical JSON with checksum removed: keys sorted at every level, no spaces (separators , and :), non-ASCII characters written as themselves (UTF-8). Every number in a file is an integer, so Python and JavaScript write the same text."},"session":{"about":"One object: who was observed, in which post, when.","fields":[{"name":"code","type":"id","required":true,"about":"a random session code (4–24 of A–Z, 0–9 and -), never a name or initials"},{"name":"observer","type":"id","required":true,"about":"the observer's code (same pattern)"},{"name":"staffGroup","type":"category","required":true,"values":["doctor","acp","nurse","hca","other"],"about":"version 1 observes doctors (and ACPs working as doctors); the others are allowed for later"},{"name":"gradeBand","type":"category","required":true,"values":["fy1","st1_2","st3","st4plus","consultant","acp","nurse","hca","other"],"about":"generic grade band; the site mapping turns local names (e.g. a site's own name for a grade) into these and these into the model's grades"},{"name":"post","type":"category","required":true,"values":["pool","pico","epic","majorsCons","alpha","resus","hub","paeds","utc","other"],"about":"the post held during the session, as the engine names its posts (the site's words say what each is called locally)"},{"name":"zone","type":"zone","required":false,"about":"the site zone (site.json zone id) the person mainly worked in; empty if mixed"},{"name":"shiftStart","type":"datetime","required":false,"about":"the person's rostered shift start"},{"name":"shiftEnd","type":"datetime","required":false,"about":"the person's rostered shift end"},{"name":"start","type":"datetime","required":true,"about":"observation start"},{"name":"end","type":"datetime","required":true,"about":"observation end"},{"name":"consent","type":"category","required":true,"values":["yes"],"about":"the observed person agreed before the session; a file without it is refused"},{"name":"pilot","type":"boolean","required":true,"about":"true for method-testing sessions, which estimators leave out by default"}]},"tables":{"intervals":{"about":"One row per stretch of one activity. Rows in seq order (1, 2, 3…), each start before its end. Intervals and pauses together tile the session exactly: the first begins at session.start, each next one begins where the last ended, the last ends at session.end.","fields":[{"name":"seq","type":"integer","required":true},{"name":"start","type":"datetime","required":true},{"name":"end","type":"datetime","required":true},{"name":"activity","type":"activity","required":true},{"name":"patient","type":"patientTag","required":false,"about":"A, B … Z, AA, AB …: the order patients were first met in this session; empty if none"},{"name":"screen","type":"category","required":false,"values":["seen","not_seen"],"about":"computer activities only: whether the observer could see what was on screen (the 'screen not visible' flag)"}]},"pauses":{"about":"The observer stopped observing (their own break, or a stop). Never part of any share or rate.","fields":[{"name":"start","type":"datetime","required":true},{"name":"end","type":"datetime","required":true}]},"places":{"about":"Where the observed person is, as a time series of changes (tapped on the floor plan), kept apart from the activity. Rows in time order. A place holds until the next row.","fields":[{"name":"time","type":"datetime","required":true},{"name":"place","type":"place","required":true,"about":"a place id from the site file (ed-tm-site/1)"}]},"events":{"about":"Point events laid over the timeline. Rows in time order.","fields":[{"name":"time","type":"datetime","required":true},{"name":"event","type":"event","required":true},{"name":"source","type":"category","required":false,"values":["nurse","doctor","hca","patient","relative","phone","role_phone","bleep","epic","other"],"about":"who or what prompted it (interruptions; who helped or asked). role_phone: a phone that belongs to a role, not a person (e.g. the registrar's phone); it may change hands during a shift"},{"name":"about","type":"category","required":false,"values":["ecg","vbg"],"about":"interruptions: what the prompt was about, when it is one of these: an ECG or a VBG brought to the observed person to look at or sign. Empty for any other prompt."},{"name":"outcome","type":"category","required":false,"values":["switched","multitasked","deferred","ignored"],"about":"interruptions: the observed person switched task, handled it alongside the current task without stopping it (multitasked), deferred it, or ignored it. The switched/multitasked split follows Walter et al. 2014 (BMJ Qual Saf 23:231); they don't count ignored prompts, so leave ignored out of any rate compared with theirs."},{"name":"grade","type":"category","required":false,"values":["fy1","st1_2","st3","st4plus","consultant","acp","nurse","hca","other"],"about":"help events: the other person's grade band, if known"},{"name":"activity","type":"activity","required":false,"about":"multitask_start: the second activity running alongside"},{"name":"patient","type":"patientTag","required":false}]},"context":{"about":"Department snapshots, prompted every 30 min; any field may be empty (null) if not known.","fields":[{"name":"time","type":"datetime","required":true},{"name":"waiting","type":"count","required":false,"about":"patients waiting to be seen in the observed person's zone (from the board)"},{"name":"doctorsOn","type":"count","required":false,"about":"doctors on duty in that zone"},{"name":"escalation","type":"category","required":false,"values":["yes","no"],"about":"whether the department was in escalation"}]},"patients":{"about":"One row per patient tag used in the session, in tag order (A, B, C…). The flags say whether the observed person's involvement with the patient is complete within the session, so estimators can keep complete episodes apart from cut-off ones (sessions catch only part of each patient's stay: Walter et al. 2019). The first consult with a tag whose startedBefore is false is the model's first contact (cubicle); later ones are review.","fields":[{"name":"tag","type":"patientTag","required":true},{"name":"startedBefore","type":"boolean","required":false,"about":"true if the observed person was already involved with this patient when the session started; empty if not known"},{"name":"openAtEnd","type":"boolean","required":false,"about":"true if the observed person was still involved with this patient when the session ended; empty if not known"}]},"edits":{"about":"The audit trail of every undo or correction made in the app. Not used by estimators.","fields":[{"name":"time","type":"datetime","required":true},{"name":"action","type":"category","required":true,"values":["undo","change","insert","delete"]},{"name":"table","type":"category","required":true,"values":["intervals","places","events","context","patients","pauses","session"]},{"name":"before","type":"any","required":false},{"name":"after","type":"any","required":false}]},"notes":{"about":"Free text with a time. Never read by the estimators. Never names, patient details or bed-and-time combinations.","fields":[{"name":"time","type":"datetime","required":true},{"name":"text","type":"text","required":true,"about":"at most 500 characters"}]}},"activities":[{"code":"fetch","label":"Calling or walking a patient to a cubicle","patient":"expected","computer":false},{"code":"consult","label":"With a patient: history, examination, explanation","patient":"expected","computer":false},{"code":"procedure","label":"A practical task with a patient (cannula, ECG, plaster)","patient":"expected","computer":false},{"code":"escort","label":"Going with a patient elsewhere (CT, Resus, a ward)","patient":"expected","computer":false},{"code":"notes","label":"Writing notes at a computer","patient":"optional","computer":true},{"code":"order","label":"Requesting tests or prescribing at a computer","patient":"optional","computer":true},{"code":"results","label":"Reviewing results or imaging","patient":"optional","computer":true},{"code":"board","label":"Checking the board or choosing the next patient","patient":"optional","computer":false},{"code":"refer","label":"Referring a patient to a specialty (phone or in person)","patient":"expected","computer":false},{"code":"discuss","label":"Clinical discussion with a colleague","patient":"optional","computer":false},{"code":"phone","label":"On the phone (not a referral)","patient":"optional","computer":false},{"code":"teach","label":"Supervising or teaching","patient":"optional","computer":false},{"code":"wait_cubicle","label":"Waiting for a free cubicle","patient":"optional","computer":false},{"code":"wait_computer","label":"Waiting for a free computer","patient":"optional","computer":false},{"code":"wait_senior","label":"Waiting for a senior","patient":"optional","computer":false},{"code":"wait_other","label":"Waiting for a patient, nurse or result","patient":"optional","computer":false},{"code":"walk","label":"Moving without a patient","patient":"none","computer":false},{"code":"handover","label":"Shift or board handover","patient":"none","computer":false},{"code":"crash","label":"Crash call or Resus team call","patient":"optional","computer":false},{"code":"admin","label":"Non-patient work (rota, email, forms)","patient":"none","computer":true},{"code":"social","label":"Non-clinical chat with colleagues","patient":"none","computer":false},{"code":"break","label":"On a break","patient":"none","computer":false},{"code":"idle","label":"Nothing to do","patient":"none","computer":false},{"code":"unseen","label":"Out of the observer's view (session still running)","patient":"none","computer":false}],"events":[{"code":"interruption","label":"Interrupted","needs":["source","outcome"]},{"code":"help_asked","label":"Asked someone for help or advice","needs":[]},{"code":"help_given","label":"Was asked for help or advice","needs":[]},{"code":"multitask_start","label":"A second activity starts alongside the current one","needs":["activity"]},{"code":"multitask_end","label":"The second activity ends","needs":[]}],"modelStates":{"about":"The engine's doctor states (21-state tallies; 52-staff-log.js SL_DOC), parts of them that the mapping may name, and the engine's grades, so a mapping can be checked without the engine.","values":["cubicle","fetch","review","notesCubicle","desk","waitCubicle","waitDesk","waitSenior","discuss","triage","handover","eemac","break","waitPatient","task","crash","other","idle","walk","unobserved"],"grades":["Red","Purple","Grey","Turquoise"]},"siteFile":{"about":"What the app loads to know a site and the contract: made by tools/tm.py sitefile (or tm.js) from the site pack (site.json, geometry.json, data-mapping.json staffObservation) and this section, which it carries whole as 'contract'. Format ed-tm-site/1.","format":"ed-tm-site/1","keys":["format","revision","siteId","siteName","taxonomyVersions","zones","words","gradeLabels","places","bounds","outline","contract"],"place":"{id, label, kind, zone (a site zone id or null), x, y (metres on the site plan; null for off-plan places), confirm (true where the label is Claude's guess, to check)}","placeKinds":["cubicle","bed","bay","desk","waiting","triage","room","imaging","toilet","entrance","lift","base","corner","area","offplan"],"outline":"a list of shapes for drawing the plan: {name, kind, points: [[x, y], …]} in metres, the same coordinates as the places. The first is the building ('building'); rooms carry the floor plan's zone word as kind; doors are 'door'. From site/<site>/outline.json (named in the mapping's staffObservation.outlineFile); empty if the site has none.","revision":"the contract's revision (staffObservation.revision), so the app can show which contract it carries"},"rules":["Errors (the file is refused): wrong format or taxonomy version; a missing key or required field; a value outside its list; a time that is not ISO 8601 with an offset; consent not yes; session end not after start; intervals out of seq order, empty, or not tiling the session with the pauses; anything timed outside the session; tables out of time order; a place the site file doesn't list (when a site file is given); screen on a non-computer activity; an event missing what it needs; a multitask_end with no open multitask_start; a patient tag listed twice in patients, or patients rows not in tag order; a non-integer or negative count; a note over 500 characters; a checksum that doesn't match.","Warnings (the file is accepted): a fetch, consult or procedure with no patient tag; a patient tag on a 'none' activity; patient tags not first met in order (A, B, C…); an interval over 4 h; more than 60 min without a context snapshot; an event during a pause; a multitask still open at the end; no place recorded in the first minute; a tag used in intervals or events with no patients row; a patients row whose tag is never used; an event tag that no interval uses."],"revision":"2026-11-28c","definitions":["notes: writing notes at a computer or on paper.","consult: face to face with the patient. The first consult with a tag whose startedBefore is false is the model's first contact; later ones with the same tag are review.","procedure: includes fetching the equipment for it.","fetch: calling a patient and walking them to a cubicle; escort: going with a patient anywhere else (CT, Resus, a ward).","refer: the referral itself, by phone or in person; finding a phone for it counts as refer. Other calls are phone.","Asking for help: a help_asked event at the moment of asking; the time that follows is logged as discuss (or wait_senior while waiting for the senior).","board: reading the board or choosing who to see next; social: non-clinical chat. Neither counts as clinical discussion.","unseen: the observer is present but the person is out of view; a pause: the observer is not observing. Both are left out of every share.","screen: on computer activities only; not_seen when the observer can't see what is on screen.","An ECG or VBG is an interruption (about ecg / vbg) only when someone brings it or asks for it to be seen or signed; picking one up unprompted is results time, not an interruption.","role_phone: a phone held by whoever has the role at the time (e.g. the registrar's phone); a call that rings out unanswered is an interruption with outcome ignored."]}};
 const C = window.TMCore, TMv = window.TM;
 const $ = (sel) => document.querySelector(sel);
@@ -839,6 +867,12 @@ const hms = (sec) => { sec = Math.max(0, Math.floor(sec)); return `${Math.floor(
 const clock = (isoStr) => isoStr ? isoStr.slice(11, 19) : "";
 const hhmm = (isoStr) => isoStr ? isoStr.slice(11, 16) : "";
 const when = (isoStr) => isoStr ? `${isoStr.slice(8, 10)}/${isoStr.slice(5, 7)} ${isoStr.slice(11, 16)}` : "never";
+const WIDE_Q = "(min-width: 1000px) and (min-height: 600px)";
+/** A laptop-sized window (or a tablet on its side): the wide layout. Phones, in either orientation, are narrower. */
+const wide = () => !!(window.matchMedia && matchMedia(WIDE_Q).matches);
+/** Whether this browser can hand a file to the share sheet (iPhone: yes; most laptop browsers: no, so the file downloads). */
+const canShareFiles = () => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(["{}"], "x.json", { type: "application/json" })] })); } catch (e) { return false; } };
+const here = () => (wide() ? "in this browser" : "on this phone");
 const revOk = (st) => C.SUPPORTED_REVISIONS.includes(C.siteRevision(st));
 const revText = (st) => C.siteRevision(st) || "none (older than revision b)";
 /** Supported but older than the revision this app writes (today: revision b). Accepted; the extra buttons are hidden. */
@@ -913,6 +947,8 @@ async function boot() {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); wakeUp(); } });
   document.addEventListener("click", onClick);
+  if (window.matchMedia) { const mq = matchMedia(WIDE_Q), f = () => render(); if (mq.addEventListener) mq.addEventListener("change", f); else if (mq.addListener) mq.addListener(f); }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && A.sheet) { A.sheet = null; renderLayer(); } });
   render();
 }
 async function refreshStorageInfo() {
@@ -960,8 +996,9 @@ const SOURCE_OF_GRADE = { fy1: "doctor", st1_2: "doctor", st3: "doctor", st4plus
 /* ---------------------------------------------------------------- rendering */
 function render() {
   clearInterval(A.tick); A.tick = null;
-  const v = A.view;
-  if (v === "home") renderHome(); else if (v === "new") renderNew(); else if (v === "session") renderSession();
+  const v = A.view, W = wide();
+  $("#app").className = W ? (v === "new" ? "wide narrow" : "wide") : "";
+  if (v === "home") renderHome(); else if (v === "new") renderNew(); else if (v === "session") (W ? renderSessionWide : renderSession)();
   else if (v === "timeline") renderTimeline(); else if (v === "export") renderExport();
   renderLayer();
   if (v === "session") { A.tick = setInterval(paintTimers, 500); wakeUp(); } else wakeDown();
@@ -982,13 +1019,14 @@ function renderHome() {
     ${revOld(st) ? `<div class="banner note">${esc(OLD_NOTE)}</div>` : ""}
     ${revOk(st) ? "" : `<div class="banner warn">The chosen site file carries contract revision ${esc(revText(st))}, but this app writes revision ${esc(C.CONTRACT_REVISION)}. The check on this phone may not match the simulator's. Load the site's current file (revision ${esc(C.CONTRACT_REVISION)}).</div>`}
     ${unexported ? `<div class="banner warn">${unexported} ended session(s) not yet exported.</div>` : ""}
+    <div class="cols"><div>
     <div class="card">
       <div class="row spread"><span>Last export</span><strong>${esc(when(A.lastExport))}</strong></div>
       <div class="row spread"><span>Storage kept (persistent)</span><strong>${A.persisted === true ? "yes" : A.persisted === false ? "not granted" : "unknown"}</strong></div>
     </div>
     <button class="primary wide" data-a="new" ${live ? "disabled" : ""}>New session</button>
     ${live ? `<div class="muted small">A session is open; end it before starting another.</div>` : ""}
-    <h2>Sessions on this phone</h2>
+    <h2>Sessions ${here()}</h2>
     <div class="card list">${all.length ? all.map((s) => `
       <div class="item">
         <div class="row spread"><strong>${esc(s.id)}</strong><span class="chip">${esc(s.status === "ended" ? (s.exportedAt ? "exported" : "not exported") : s.status)}</span></div>
@@ -998,9 +1036,10 @@ function renderHome() {
           ${s.status === "ended" || s.status === "ready" ? `<button class="${A.armed === s.id ? "armed" : "danger"}" data-a="del" data-v="${esc(s.id)}">${A.armed === s.id ? (s.exportedAt || s.status === "ready" ? "Tap again to delete" : "Not exported! Tap again to delete") : "Delete"}</button>` : ""}
         </div>
       </div>`).join("") : `<div class="muted">None yet.</div>`}</div>
+    </div><div>
     <h2>Site file</h2>
     <div class="card">
-      <div class="muted small">The site file gives the floor plan, the places and the contract (ed-tm/1). The built-in demo site is invented. Load a real site's file from Files; it stays on this phone and is never part of the app.</div>
+      <div class="muted small">The site file gives the floor plan, the places and the contract (ed-tm/1). The built-in demo site is invented. Load a real site's file from Files; it stays ${here()} and is never part of the app.</div>
       <div class="row" style="margin-top:8px">
         <select id="sitepick">${Object.values(A.sites).map((x) => `<option value="${esc(x.siteId)}" ${x.siteId === A.siteId ? "selected" : ""}>${esc(x.siteName)}</option>`).join("")}</select>
       </div>
@@ -1013,7 +1052,8 @@ function renderHome() {
       <div>Storage used: ${A.estimate && A.estimate.usage != null ? Math.round(A.estimate.usage / 1024) + " KB" : "unknown"} · contract written: revision ${esc(C.CONTRACT_REVISION)}</div>
       ${Store.lastError ? `<div class="muted">Last storage problem: ${esc(Store.lastError)}</div>` : ""}
       <div class="row" style="margin-top:8px"><button data-a="persist">Ask to keep storage</button><button data-a="update" id="update">Check for update</button></div>
-    </div>`;
+    </div>
+    </div></div>`;
   $("#sitepick").onchange = async (e) => { A.siteId = e.target.value; await Store.kvSet("siteChoice", A.siteId); render(); };
   $("#sitefile").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
@@ -1116,6 +1156,62 @@ function renderSession() {
     ${s.clockFixes ? `<div class="banner warn small">The phone's clock went backwards ${s.clockFixes} time(s); those taps were placed just after the one before.</div>` : ""}`;
   paintTimers();
 }
+const GROUP_NAMES = [["With a patient", "--g-pt", ["consult", "fetch", "procedure", "escort"]], ["Computer", "--g-pc", ["notes", "order", "results", "admin"]],
+  ["Talk, board", "--g-talk", ["refer", "discuss", "phone", "teach", "handover", "social", "board"]], ["Waiting", "--g-wait", ["wait_cubicle", "wait_computer", "wait_senior", "wait_other"]],
+  ["Other", "--g-oth", ["walk", "crash", "break", "idle", "unseen"]]];
+/** The session screen on a laptop: patients and events on the left, the activities by group in the middle, the floor plan
+    and the latest entries on the right. Same buttons (data-a / data-v) as the phone screen, so taps behave identically. */
+function renderSessionWide() {
+  const s = S(); if (!s) { A.view = "home"; return render(); }
+  const st = siteFor(s) || site(), cur = C.current(s), now = new Date();
+  const lastPlace = s.places.length ? s.places[s.places.length - 1].place : null;
+  const paused = s.status === "paused", ready = s.status === "ready", running = s.status === "running";
+  const due = C.contextDue(s, now); A.dueShown = due;
+  const ptTaken = cur && !C.takesPatient(st, cur.activity) && s.cur;
+  const codes = buttonCodes(st), known = GROUP_NAMES.flatMap((g) => g[2]);
+  const full = (c) => (st.contract.activities.find((x) => x.code === c) || {}).label || c;
+  const btn = (c) => `<button class="act-btn ${cur && cur.activity === c && !paused ? "on" : ""}" style="--gc:var(${colourOf(c)})" data-a="act" data-v="${esc(c)}" title="${esc(full(c))}" ${paused ? "disabled" : ""}>${esc(actLabel(c))}</button>`;
+  const groups = GROUP_NAMES.map(([name, col, cs]) => [name, col, cs.filter((c) => codes.includes(c)).concat(name === "Other" ? codes.filter((c) => !known.includes(c)) : [])]);
+  const zone = A.wzone && A.wzone.id === s.id ? A.wzone.zone : defaultZone(s, st);
+  const recent = timelineItems(s, st, true).slice(0, 12);
+  $("#app").innerHTML = `
+    <div class="ws-head">
+      <div><div class="meta"><strong>${esc(s.id)}</strong> · ${ready ? "ready: add the patients they already have, then click the first activity" : paused ? "PAUSED (not observed)" : "running"}</div>
+        <div class="act">${paused ? "Paused" : cur ? esc(full(cur.activity)) + (cur.patient ? " · patient " + esc(cur.patient) : "") : "–"}${cur && cur.screen === "not_seen" ? ' <span class="chip">screen not seen</span>' : ""}</div>
+        <div class="meta">Patient: <strong>${esc(s.cur || "none")}</strong>${ptTaken ? " (for the next patient task)" : ""} · Place: ${esc(lastPlace ? placeName(st, lastPlace) : "not set")}${s.mt ? ` · 2nd: <strong>${esc(actLabel(s.mt))}</strong>` : ""}${A.wakeState !== "on" && !ready ? ` · screen lock: ${esc(A.wakeState)}` : ""}</div></div>
+      <div><div class="timer" id="t-cur">0:00:00</div><div class="meta obs">observed <span id="t-obs">0:00:00</span></div></div>
+      <div class="row">${cur && !paused && C.isComputer(st, cur.activity) ? `<button class="${cur.screen === "not_seen" ? "on" : ""}" data-a="screen">${cur.screen === "not_seen" ? "Screen visible again" : "Can't see their screen?"}</button>` : ""}<button data-a="home">Home</button></div>
+    </div>
+    <div class="ws">
+      <div>
+        <div class="panel"><h3>Patient</h3><div class="ptwrap">
+          <button class="${(s.cur || null) === null ? "on" : ""}" data-a="pt" data-v="">No pt</button>
+          ${s.patients.map((p) => `<button class="${s.cur === p.tag ? "on" : ""}" data-a="pt" data-v="${esc(p.tag)}">${esc(p.tag)}</button>`).join("")}
+          <button data-a="ptnew" ${s.status === "ended" ? "disabled" : ""}>+ New</button></div></div>
+        ${due ? `<div class="due"><span>Board snapshot due</span><button data-a="snap">Snapshot</button><button data-a="snapskip">Skip</button></div>` : ""}
+        <div class="panel"><h3>Events</h3><div class="two">
+          <button class="ev-int" data-a="int" ${running ? "" : "disabled"}>Interrupted</button>
+          <button class="ev-mt ${s.mt ? "open" : ""}" data-a="mt" ${running ? "" : "disabled"}>${s.mt ? "End 2nd task" : "2nd task"}</button>
+          <button class="ev-help" data-a="help" data-v="help_asked" ${running ? "" : "disabled"}>Asked help</button>
+          <button class="ev-help" data-a="help" data-v="help_given" ${running ? "" : "disabled"}>Gave help</button></div></div>
+        <div class="panel"><h3>Corrections and notes</h3><div class="two">
+          <button data-a="undo" ${s.undo.length ? "" : "disabled"}>Undo</button>
+          <button data-a="fix" ${s.intervals.length ? "" : "disabled"}>Fix</button>
+          <button data-a="note" ${ready ? "disabled" : ""}>Note</button>
+          <button data-a="snap" ${ready ? "disabled" : ""}>Snapshot</button></div></div>
+        <div class="panel"><h3>Session</h3><div class="two">
+          <button data-a="pause" ${ready ? "disabled" : ""}>${paused ? "Resume" : "Pause"}</button>
+          <button data-a="timeline" ${ready ? "disabled" : ""}>Timeline</button></div>
+          <button data-a="end" class="wide ${A.armed === "end" ? "armed" : "danger"}" style="margin-top:6px" ${ready ? "disabled" : ""}>${A.armed === "end" ? "Click again to end" : "End session"}</button></div>
+      </div>
+      <div class="panel"><div class="groups">${groups.map(([name, col, cs]) => `<div style="--gc:var(${col})"><h3>${esc(name)}</h3>${cs.map(btn).join("")}</div>`).join("")}</div>
+        <div class="muted small" style="margin-top:10px">Hold the pointer over a button for the activity's full definition.</div>
+        <h3 style="margin-top:16px">Latest entries</h3><div class="tl recent">${itemsHtml(recent) || '<span class="muted">Nothing yet.</span>'}</div></div>
+      <div class="panel">${whereHtml(s, st, { zone }, true)}</div>
+    </div>
+    ${s.clockFixes ? `<div class="banner warn small">The phone's clock went backwards ${s.clockFixes} time(s); those taps were placed just after the one before.</div>` : ""}`;
+  paintTimers();
+}
 function paintTimers() {
   const s = S(); if (!s) return;
   const now = new Date(), cur = C.current(s), p = s.pauses[s.pauses.length - 1];
@@ -1192,7 +1288,9 @@ function zoneBox(st, zone) {
   const w = Math.max(x1 - x0, 14), h = Math.max(y1 - y0, 14);
   return [x0 - (w - (x1 - x0)) / 2, y0 - (h - (y1 - y0)) / 2, w, h];
 }
-function whereHtml(s, st, d) {
+/** The zone the floor plan opens on: the zone of the last place, else the session's zone, else all. */
+function defaultZone(s, st) { const lp = s.places.length ? st.places.find((p) => p.id === s.places[s.places.length - 1].place) : null; return (lp && lp.x !== null && lp.zone) || s.session.zone || "all"; }
+function whereHtml(s, st, d, panel) {
   const lastPlace = s.places.length ? s.places[s.places.length - 1].place : null;
   const recent = []; for (let i = s.places.length - 1; i >= 0 && recent.length < 6; i--) if (!recent.includes(s.places[i].place)) recent.push(s.places[i].place);
   const zones = st.zones.filter((z) => st.places.some((p) => p.zone === z.id && p.x !== null));
@@ -1223,21 +1321,21 @@ function whereHtml(s, st, d) {
     return `<g data-a="place" data-v="${esc(p.id)}" style="cursor:pointer"><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${on ? "#0b6e8a" : inZone ? "#2b62c4" : "#9aa6b2"}" fill-opacity="${on ? 1 : inZone ? 0.8 : 0.4}" stroke="#fff" stroke-width="${1 * u}"/>
       ${zone !== "all" && inZone && !inRoom ? `<text x="${p.x + 9 * u}" y="${p.y + 3.5 * u}" font-size="${9 * u}" fill="#14202b" style="pointer-events:none;paint-order:stroke" stroke="#fff" stroke-width="${2.5 * u}">${esc(p.label.length > 14 ? p.label.slice(0, 13) + "…" : p.label)}</text>` : ""}</g>`; }).join("");
   const off = st.places.filter((p) => p.x === null);
-  return `<h2>Where is the doctor?</h2>
+  return `${panel ? "<h3>Where is the doctor?</h3>" : "<h2>Where is the doctor?</h2>"}
     ${recent.length ? `<div class="row" style="margin-bottom:6px">${recent.map((p) => `<button class="${p === lastPlace ? "on" : ""}" data-a="place" data-v="${esc(p)}" style="min-height:38px;font-size:14px">${esc(placeName(st, p))}</button>`).join("")}</div>` : ""}
     <div class="tabs"><button class="${zone === "all" ? "on" : ""}" data-a="zone" data-v="all">All</button>${zones.map((z) => `<button class="${zone === z.id ? "on" : ""}" data-a="zone" data-v="${esc(z.id)}">${esc(z.name)}</button>`).join("")}</div>
     <svg class="plan" style="height:auto;aspect-ratio:${vw.toFixed(2)} / ${vh.toFixed(2)};max-height:60vh" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">${shapes}${labels.join("")}${dots}</svg>
-    <div class="muted small">${zone === "all" ? "Choose a zone above to zoom in." : "Tap a room, or a dot outside the rooms. The name shows at the bottom; Undo if wrong."} ${st.outline && st.outline.length ? "" : "(This site file has no floor plan outline.)"}</div>
+    <div class="muted small">${zone === "all" ? "Choose a zone above to zoom in." : (wide() ? "Click" : "Tap") + " a room, or a dot outside the rooms. The name shows at the bottom; Undo if wrong."} ${st.outline && st.outline.length ? "" : "(This site file has no floor plan outline.)"}</div>
     ${off.length ? `<h3>Off the plan</h3><div class="row">${off.map((p) => `<button class="${p.id === lastPlace ? "on" : ""}" data-a="place" data-v="${esc(p.id)}" style="min-height:38px;font-size:14px">${esc(p.label)}</button>`).join("")}</div>` : ""}
     <h3>All places</h3><select id="placepick"><option value="">Choose…</option>${(() => { const g = {}; for (const p of st.places) (g[p.zone || "_"] = g[p.zone || "_"] || []).push(p);
       return Object.keys(g).map((z) => `<optgroup label="${esc(z === "_" ? "Shared" : ((st.zones.find((x) => x.id === z) || {}).name || z))}">${g[z].map((p) => `<option value="${esc(p.id)}">${esc(p.label)}${p.confirm ? " (?)" : ""}</option>`).join("")}</optgroup>`).join(""); })()}</select>
-    ${closeBtn}`;
+    ${panel ? "" : closeBtn}`;
 }
 
 /* ---------------------------------------------------------------- timeline (a workflow time chart: rows by patient) */
 function chartSvg(s, st, now) {
   const t0 = Date.parse(s.session.start), t1 = s.session.end ? Date.parse(s.session.end) : now.getTime();
-  const mins = Math.max(1, (t1 - t0) / 60000), ppm = Math.max(4, 300 / mins), L = 44, W = Math.ceil(L + mins * ppm + 10);
+  const mins = Math.max(1, (t1 - t0) / 60000), ppm = Math.max(4, (wide() ? 1180 : 300) / mins), L = 44, W = Math.ceil(L + mins * ppm + 10);
   const rows = [null].concat(s.patients.map((p) => p.tag)), rh = 20, top = 22, H = top + rows.length * rh + 18;
   const X = (t) => L + (t - t0) / 60000 * ppm, Y = (tag) => top + rows.indexOf(tag || null) * rh;
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888";
@@ -1251,20 +1349,25 @@ function chartSvg(s, st, now) {
     g += `<line x1="${x}" x2="${x}" y1="4" y2="${top + rows.length * rh}" stroke="${css(col)}" stroke-width="1.2" stroke-opacity=".8"/><circle cx="${x}" cy="8" r="3.5" fill="${css(col)}"><title>${esc(clock(e.time))} ${esc(e.event)}${e.about ? " · " + esc(e.about) : ""}${e.source ? " · " + esc(SOURCE_LABEL[e.source] || e.source) : ""}${e.outcome ? " · " + esc(e.outcome) : ""}</title></circle>`; }
   return `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, system-ui, sans-serif">${g}</svg>`;
 }
-function renderTimeline() {
-  const s = S(); if (!s) { A.view = "home"; return render(); }
-  const st = siteFor(s) || site(), now = new Date();
-  const items = s.intervals.map((r) => ({ t: r.start, h: `${esc(hhmm(r.start))}–${esc(r.end ? hhmm(r.end) : "now")} ${esc(actLabel(r.activity))}${r.patient ? " · " + esc(r.patient) : ""}${r.screen === "not_seen" ? " (screen not seen)" : ""}`, seq: r.seq }))
+/** The session's entries, newest first. withPlaces adds place changes (the laptop's recent panel). */
+function timelineItems(s, st, withPlaces) {
+  return s.intervals.map((r) => ({ t: r.start, h: `${esc(hhmm(r.start))}–${esc(r.end ? hhmm(r.end) : "now")} ${esc(actLabel(r.activity))}${r.patient ? " · " + esc(r.patient) : ""}${r.screen === "not_seen" ? " (screen not seen)" : ""}`, seq: r.seq }))
     .concat(s.pauses.map((p) => ({ t: p.start, h: `${esc(hhmm(p.start))}–${esc(p.end ? hhmm(p.end) : "now")} <em>paused</em>` })),
       s.events.map((e) => ({ t: e.time, h: `${esc(clock(e.time))} ▸ ${esc(e.event.replace("_", " "))}${e.about ? " · " + esc(ABOUT[e.about] || e.about) : ""}${e.source ? " · " + esc(SOURCE_LABEL[e.source] || e.source) : ""}${e.outcome ? " · " + esc(e.outcome) : ""}${e.grade ? " · " + esc(e.grade) : ""}${e.activity ? " · " + esc(actLabel(e.activity)) : ""}${e.patient ? " · " + esc(e.patient) : ""}` })),
       s.context.map((c) => ({ t: c.time, h: `${esc(clock(c.time))} ▸ snapshot: waiting ${c.waiting ?? "?"}, doctors ${c.doctorsOn ?? "?"}, escalation ${c.escalation ?? "?"}` })),
-      s.notes.map((n) => ({ t: n.time, h: `${esc(clock(n.time))} ▸ note: ${esc(n.text)}` })))
+      s.notes.map((n) => ({ t: n.time, h: `${esc(clock(n.time))} ▸ note: ${esc(n.text)}` })),
+      withPlaces ? s.places.filter((p) => p.time).map((p) => ({ t: p.time, h: `${esc(clock(p.time))} ▸ at ${esc(placeName(st, p.place))}` })) : [])
     .sort((a, b) => (a.t < b.t ? 1 : -1));
+}
+const itemsHtml = (items) => items.map((i) => `<div class="tlrow"><span>${i.h}</span>${i.seq ? `<button data-a="relabel" data-v="${i.seq}">Change</button>` : ""}</div>`).join("");
+function renderTimeline() {
+  const s = S(); if (!s) { A.view = "home"; return render(); }
+  const st = siteFor(s) || site(), now = new Date(), items = timelineItems(s, st, false);
   $("#app").innerHTML = `
     <div class="row spread"><h1>Timeline ${esc(s.id)}</h1><button data-a="${s.status === "ended" ? "exportOf" : "open"}" data-v="${esc(s.id)}">Back</button></div>
     <div class="chart">${s.session.start ? chartSvg(s, st, now) : ""}</div>
     <div class="muted small" style="margin:4px 0 8px">Rows: no patient, then each patient tag. Colours: blue with a patient, teal computer, green talking, pink waiting, grey other; shading = paused. Dots: red interruption, blue help, green second task.</div>
-    <div class="card tl">${items.map((i) => `<div class="tlrow"><span>${i.h}</span>${i.seq ? `<button data-a="relabel" data-v="${i.seq}">Change</button>` : ""}</div>`).join("") || "Nothing yet."}</div>
+    <div class="card tl">${itemsHtml(items) || "Nothing yet."}</div>
     <div class="muted small">${s.edits.length} correction(s) and undo(s) so far, all kept in the file's audit trail.</div>`;
 }
 
@@ -1280,6 +1383,7 @@ function renderExport() {
   const yn = (tag, field, v) => [["true", "Yes"], ["false", "No"], ["null", "?"]].map(([x, l]) => `<button class="${String(v === undefined ? null : v) === x ? "on" : ""}" data-a="flag" data-v="${esc(tag)}:${field}:${x}">${l}</button>`).join("");
   $("#app").innerHTML = `
     <div class="row spread"><h1>Export ${esc(s.id)}</h1><button data-a="timeline">Timeline</button></div>
+    <div class="cols"><div>
     ${s.patients.length ? `<div class="card"><h3 style="margin-top:0">Patients</h3>
       <div class="muted small" style="margin-bottom:6px">Already theirs when the session started? Still theirs when it ended?</div>
       <div class="flags">${s.patients.map((p) => `<strong>${esc(p.tag)}</strong><div><div class="row small"><span style="width:6.5em">Started before</span><div class="opts" style="flex:1">${yn(p.tag, "startedBefore", p.startedBefore)}</div></div>
@@ -1289,11 +1393,13 @@ function renderExport() {
     ${st && !revOk(st) ? `<div class="banner warn">Checked against an older contract (revision ${esc(revText(st))}); this app writes revision ${esc(C.CONTRACT_REVISION)}, so the simulator's check may differ.</div>` : ""}
     ${rep && revOld(st) && usesC(doc) ? `<div class="banner warn">This session uses ECG / VBG / Registrar phone entries, which revision b doesn't have (an ECG or VBG is only warned about; a registrar-phone entry is refused). Load the site's revision c file and look again.</div>` : ""}
     ${rep ? `<div class="banner ${rep.ok ? "ok" : "bad"}"><strong>Checked against ${esc(st.siteName)}, contract revision ${esc(revText(st))}</strong> (the contract's own validator, tm.js).</div><div class="card"><pre class="rep">${esc(lines.join("\n"))}</pre></div>` : ""}
-    <div class="muted small">File: ${doc ? esc(C.fileName(doc)) : ""}. Saving goes through the share sheet: choose "Save to Files" (or wherever you've agreed with IG). Nothing is sent by the app.</div>
-    <div class="bar bar2"><button class="primary" data-a="share" data-v="json" ${doc ? "" : "disabled"}>Share JSON (the record)</button><button data-a="share" data-v="csv" ${doc ? "" : "disabled"}>Share CSV (to check by eye)</button></div>
+    </div><div>
+    <div class="muted small">File: ${doc ? esc(C.fileName(doc)) : ""}. ${canShareFiles() ? `Saving goes through the share sheet: choose "Save to Files" (or wherever you've agreed with IG).` : `This browser can't use a share sheet, so the file is downloaded (usually to the Downloads folder) — move it to wherever you've agreed with IG.`} Nothing is sent by the app.</div>
+    <div class="bar bar2"><button class="primary" data-a="share" data-v="json" ${doc ? "" : "disabled"}>${canShareFiles() ? "Share" : "Download"} JSON (the record)</button><button data-a="share" data-v="csv" ${doc ? "" : "disabled"}>${canShareFiles() ? "Share" : "Download"} CSV (to check by eye)</button></div>
     <div id="exmsg"></div>
     <button class="wide" data-a="home" style="margin-top:12px">Home</button>
-    <div class="muted small" style="margin-top:8px">Exported: ${esc(when(s.exportedAt))}</div>`;
+    <div class="muted small" style="margin-top:8px">Exported: ${esc(when(s.exportedAt))}</div>
+    </div></div>`;
   A.doc = doc;
 }
 /** Does an exported file use anything added in revision c? */
@@ -1359,8 +1465,8 @@ async function onClick(e) {
     case "helpgrade": close(); if (C.addEvent(s, st, { event: sh.event, grade: v || null, source: v ? SOURCE_OF_GRADE[v] : null }, sh.t)) return save(sh.event === "help_asked" ? "Asked for help" : "Gave help"); return render();
     case "mt": if (s.mt) { if (C.addEvent(s, st, { event: "multitask_end" }, now)) return save("2nd task ended"); return; } A.sheet = { kind: "mt" }; return renderLayer();
     case "mtact": close(); if (C.addEvent(s, st, { event: "multitask_start", activity: v }, now)) return save("2nd task: " + actLabel(v)); return render();
-    case "where": A.sheet = { kind: "where", zone: (() => { const lp = s.places.length ? st.places.find((p) => p.id === s.places[s.places.length - 1].place) : null; return (lp && lp.x !== null && lp.zone) || s.session.zone || "all"; })() }; return renderLayer();
-    case "zone": sh.zone = v; return renderLayer();
+    case "where": A.sheet = { kind: "where", zone: defaultZone(s, st) }; return renderLayer();
+    case "zone": if (sh && sh.kind === "where") { sh.zone = v; return renderLayer(); } A.wzone = { id: s.id, zone: v }; return render();
     case "place": close(); if (C.setPlace(s, v, now)) return save(placeName(st, v)); return render();
     case "undo": { const w = C.undo(s, now); if (w) return save("Undone (" + w.table + ")"); return; }
     case "fix": A.sheet = { kind: "fix" }; return renderLayer();
